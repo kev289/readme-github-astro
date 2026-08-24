@@ -71,6 +71,8 @@ export const GET: APIRoute = async ({ url }) => {
   let totalCommits = 537;
   let longestStreak = 18;
   let currentStreak = 5;
+  let dataError = true;
+  let errorReason = 'no_token';
 
   let topLanguages: LangColor[] = [
     { name: 'TypeScript', percentage: 53, color: '#3178c6' },
@@ -137,9 +139,15 @@ export const GET: APIRoute = async ({ url }) => {
         const graphqlData = await graphqlRes.json();
         const userNode = graphqlData?.data?.user;
 
+        if (!userNode) {
+          errorReason = graphqlData?.errors?.[0]?.type || 'no_user_data';
+          console.error('GraphQL Error:', JSON.stringify(graphqlData?.errors));
+        }
+
         if (userNode) {
           const calendar = userNode.contributionsCollection?.contributionCalendar;
           if (calendar) {
+            dataError = false;
             totalCommits = calendar.totalContributions;
 
             const days: { date: string; contributionCount: number }[] = [];
@@ -221,10 +229,14 @@ export const GET: APIRoute = async ({ url }) => {
           }
         }
       } else {
+        errorReason = graphqlRes.status === 401 ? 'bad_token' : `http_${graphqlRes.status}`;
         console.error('GraphQL Error:', await graphqlRes.text());
       }
+    } else {
+      errorReason = 'no_token';
     }
   } catch (error) {
+    errorReason = 'fetch_failed';
     console.error('Error fetching GitHub API, using fallback data:', error);
   }
 
@@ -236,6 +248,7 @@ export const GET: APIRoute = async ({ url }) => {
     green: '#4AF626',
     gray: '#8b949e',
     blue: '#58a6ff',
+    red: '#f85149',
   };
 
   const lightPalette = {
@@ -246,7 +259,17 @@ export const GET: APIRoute = async ({ url }) => {
     green: '#1a7f37',
     gray: '#656d76',
     blue: '#0969da',
+    red: '#cf222e',
   };
+
+  if (dataError) {
+    console.error(`Serving error placeholders, reason: ${errorReason}`);
+  }
+
+  const statClass = dataError ? 'text-red' : 'text-blue';
+  const totalCommitsLabel = dataError ? '0000' : String(totalCommits);
+  const longestStreakLabel = dataError ? '00 days' : `${longestStreak} days`;
+  const currentStreakLabel = dataError ? '00 days' : `${currentStreak} days`;
 
   const palette = theme === 'light' ? lightPalette : darkPalette;
 
@@ -275,6 +298,7 @@ export const GET: APIRoute = async ({ url }) => {
       --green: ${darkPalette.green};
       --gray: ${darkPalette.gray};
       --blue: ${darkPalette.blue};
+      --red: ${darkPalette.red};
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -285,6 +309,7 @@ export const GET: APIRoute = async ({ url }) => {
         --green: ${lightPalette.green};
         --gray: ${lightPalette.gray};
         --blue: ${lightPalette.blue};
+        --red: ${lightPalette.red};
       }
     }
     @media (prefers-color-scheme: dark) {
@@ -296,6 +321,7 @@ export const GET: APIRoute = async ({ url }) => {
         --green: ${darkPalette.green};
         --gray: ${darkPalette.gray};
         --blue: ${darkPalette.blue};
+        --red: ${darkPalette.red};
       }
     }
   `;
@@ -310,6 +336,7 @@ export const GET: APIRoute = async ({ url }) => {
     .text-green { fill: ${theme === 'auto' ? 'var(--green)' : palette.green}; font-family: "Courier New", Courier, monospace; }
     .text-gray { fill: ${theme === 'auto' ? 'var(--gray)' : palette.gray}; font-family: "Courier New", Courier, monospace; }
     .text-blue { fill: ${theme === 'auto' ? 'var(--blue)' : palette.blue}; font-family: "Courier New", Courier, monospace; }
+    .text-red { fill: ${theme === 'auto' ? 'var(--red)' : palette.red}; font-family: "Courier New", Courier, monospace; }
 
     .font-bold { font-weight: bold; }
     .font-11 { font-size: 11px; }
@@ -365,13 +392,13 @@ export const GET: APIRoute = async ({ url }) => {
   <line x1="500" y1="245" x2="790" y2="245" stroke="${theme === 'auto' ? 'var(--border)' : palette.border}" stroke-width="1"/>
 
   <text x="500" y="285" class="text-gray font-14">Total Contributions</text>
-  <text x="790" y="285" class="text-blue font-bold font-14" text-anchor="end">${totalCommits}</text>
+  <text x="790" y="285" class="${statClass} font-bold font-14" text-anchor="end">${totalCommitsLabel}</text>
 
   <text x="500" y="330" class="text-gray font-14">Longest Streak</text>
-  <text x="790" y="330" class="text-blue font-bold font-14" text-anchor="end">${longestStreak} days</text>
+  <text x="790" y="330" class="${statClass} font-bold font-14" text-anchor="end">${longestStreakLabel}</text>
 
   <text x="500" y="375" class="text-gray font-14">Current Streak</text>
-  <text x="790" y="375" class="text-blue font-bold font-14" text-anchor="end">${currentStreak} days</text>
+  <text x="790" y="375" class="${statClass} font-bold font-14" text-anchor="end">${currentStreakLabel}</text>
 
   <!-- TOP LANGUAGES SECTION -->
   <text x="40" y="425" class="text-gray font-13">// TOP LANGUAGES</text>

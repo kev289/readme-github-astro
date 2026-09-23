@@ -1,5 +1,5 @@
 ---
-
+// Local preview of the profile card in both themes.
 ---
 
 <html lang="en">
@@ -9,9 +9,41 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
+		<title>kev289 · Profile Card</title>
+		<style>
+			body {
+				margin: 0;
+				padding: 2rem 1rem;
+				background: #6e7681;
+				font-family: 'Courier New', Courier, monospace;
+			}
+			main {
+				display: grid;
+				gap: 2rem;
+				max-width: 850px;
+				margin: 0 auto;
+			}
+			h2 {
+				margin: 0 0 0.5rem;
+				color: #fff;
+				font-size: 0.9rem;
+			}
+			img {
+				width: 100%;
+				display: block;
+			}
+		</style>
 	</head>
 	<body>
-		<h1>Astro</h1>
+		<main>
+			<section>
+				<h2>theme=dark</h2>
+				<img src="/api/readme?theme=dark" alt="Profile card, dark theme" />
+			</section>
+			<section>
+				<h2>theme=light</h2>
+				<img src="/api/readme?theme=light" alt="Profile card, light theme" />
+			</section>
+		</main>
 	</body>
 </html>

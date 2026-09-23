@@ -21,7 +21,16 @@ You are an expert Senior Full-Stack Engineer and Software Architect specializing
 3. **Visual Design & Layout (Cloning Hazy019):**
    - Palette: Deep terminal dark background (`#0d1117`), titles and progress elements in sharp cyber green (`#4AF626`), primary text in white (`#ffffff`), and comments/subtitles in terminal gray (`#8b949e`).
    - Typography: Strictly monospace (`font-family="Courier New", Courier, monospace`).
-   - Structure: Map out a unified vertical SVG matrix (`viewBox="0 0 850 920"`). It must include the fake terminal window header, a two-column middle grid (Left: About paragraph / Right: Recuadro bordered GitHub Stats card), static Top Languages, a vertical list of grid progress bars for Skills & Stack (without percentage text labels, just the graphic bars), a grid of rectangular button tag borders for Technologies, and the terminal window footer line.
+   - Structure: A unified vertical SVG, 850 units wide; its height is computed from the content. Top to bottom: fake terminal window header, name/subtitle/green tagline, a two-column grid (Left: About / Right: bordered GitHub Stats card), Top Languages progress bars (live data), Tech Stack categories as rectangular chips, and the terminal window footer bar.
+
+4. **Code Layout:**
+   - `src/config/profile.ts` — all static content (name, tagline, About, tech stack). Content changes go here, never as coordinates in SVG code.
+   - `src/lib/github.ts` — GraphQL fetch; returns data or an error reason.
+   - `src/lib/stats.ts`, `src/lib/languages.ts` — pure functions (streaks, language percentages).
+   - `src/svg/theme.ts` — dark/light palettes; `theme=auto` uses CSS variables + `prefers-color-scheme`.
+   - `src/svg/sections/*.ts` — each section receives a `y` and returns `{ svg, nextY }`; `src/svg/renderProfileCard.ts` stacks them.
+   - `src/pages/api/readme.ts` — thin endpoint: fetch, compute, render, respond.
+   - `src/pages/index.astro` — local preview of both themes.
 
 ---
 

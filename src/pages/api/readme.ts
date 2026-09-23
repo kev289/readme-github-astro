@@ -326,7 +326,7 @@ export const GET: APIRoute = async ({ url }) => {
     }
   `;
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 840" width="100%" height="100%" lang="en">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 915" width="100%" height="100%" lang="en">
   <style>
     ${theme === 'auto' ? cssVars : ''}
     .terminal-bg { fill: ${theme === 'auto' ? 'var(--bg)' : palette.background}; }
@@ -355,8 +355,8 @@ export const GET: APIRoute = async ({ url }) => {
   </style>
 
   <!-- Outer background and border -->
-  <rect width="850" height="840" class="terminal-bg" rx="10"/>
-  <rect width="848" height="838" x="1" y="1" class="border-main" rx="10"/>
+  <rect width="850" height="915" class="terminal-bg" rx="10"/>
+  <rect width="848" height="913" x="1" y="1" class="border-main" rx="10"/>
 
   <!-- Fake Terminal Window Header -->
   <rect width="810" height="30" x="20" y="20" rx="6" class="header-bar"/>
@@ -371,20 +371,20 @@ export const GET: APIRoute = async ({ url }) => {
 
 
   <!-- Cyber Green Typewriter line -->
-  <text x="40" y="155" class="text-green font-bold font-18">Full-Stack Developer <tspan class="cursor">|</tspan></text>
+  <text x="40" y="155" class="text-green font-bold font-18">Full-Stack Developer &amp; Automation<tspan class="cursor">|</tspan></text>
   <line x1="40" y1="175" x2="810" y2="175" stroke="${theme === 'auto' ? 'var(--border)' : palette.border}" stroke-width="1"/>
 
   <!-- TWO COLUMN MIDDLE GRID -->
   <!-- Left Column: About Section -->
   <text x="40" y="205" class="text-gray font-13">// ABOUT</text>
-  <text x="40" y="235" class="text-white font-bold font-14">I build high-performance software that</text>
-  <text x="40" y="255" class="text-white font-bold font-14">resolves real-world problems.</text>
+  <text x="40" y="235" class="text-white font-bold font-14">I build end-to-end web apps and automate</text>
+  <text x="40" y="255" class="text-white font-bold font-14">the work nobody should do twice.</text>
 
-  <text x="40" y="285" class="text-gray font-13">Focus on DX, quality, and maintainable</text>
-  <text x="40" y="305" class="text-gray font-13">systems. Passionate software developer</text>
-  <text x="40" y="325" class="text-gray font-13">from Colombia, specializing in modern</text>
-  <text x="40" y="345" class="text-gray font-13">web applications and designing clean,</text>
-  <text x="40" y="365" class="text-gray font-13">scalable system architectures.</text>
+  <text x="40" y="285" class="text-gray font-13"><tspan class="text-green">&gt;</tspan> Full-Stack: from UI to APIs and databases.</text>
+  <text x="40" y="305" class="text-gray font-13"><tspan class="text-green">&gt;</tspan> Automation: workflows with n8n, Power</text>
+  <text x="56" y="325" class="text-gray font-13">Automate and Copilot Studio agents.</text>
+  <text x="40" y="345" class="text-gray font-13"><tspan class="text-green">&gt;</tspan> Connecting systems, AI and business</text>
+  <text x="56" y="365" class="text-gray font-13">processes into clean, scalable solutions.</text>
 
   <!-- Right Column: GitHub Stats Card -->
   <rect x="480" y="200" width="330" height="195" rx="8" class="header-bar"/>
@@ -451,11 +451,25 @@ export const GET: APIRoute = async ({ url }) => {
   <rect x="210" y="754" width="80" height="24" rx="4" class="header-bar"/>
   <text x="250" y="770" class="text-gray font-12" text-anchor="middle">Vercel</text>
 
+  <!-- Automation & AI Subheading -->
+  <text x="40" y="809" class="text-white font-bold font-12">Automation &amp; AI</text>
+  <!-- n8n -->
+  <rect x="40" y="821" width="60" height="24" rx="4" class="header-bar"/>
+  <text x="70" y="837" class="text-gray font-12" text-anchor="middle">n8n</text>
+  <!-- Power Automate -->
+  <rect x="110" y="821" width="125" height="24" rx="4" class="header-bar"/>
+  <text x="172.5" y="837" class="text-gray font-12" text-anchor="middle">Power Automate</text>
+  <!-- Copilot Studio -->
+  <rect x="245" y="821" width="125" height="24" rx="4" class="header-bar"/>
+  <text x="307.5" y="837" class="text-gray font-12" text-anchor="middle">Copilot Studio</text>
+
   <!-- Fake Terminal Window Footer -->
-  <rect width="810" height="30" x="20" y="790" rx="6" class="header-bar"/>
-  <circle cx="35" cy="805" r="6" fill="#ff5f56"/>
-  <circle cx="55" cy="805" r="6" fill="#ffbd2e"/>
-  <circle cx="75" cy="805" r="6" fill="#27c93f"/>
+  <rect width="810" height="30" x="20" y="865" rx="6" class="header-bar"/>
+  <circle cx="35" cy="880" r="6" fill="#ff5f56"/>
+  <circle cx="55" cy="880" r="6" fill="#ffbd2e"/>
+  <circle cx="75" cy="880" r="6" fill="#27c93f"/>
+  <text x="755" y="884" class="text-gray font-12" text-anchor="end">kev289@github:~$</text>
+  <text x="810" y="884" class="text-green font-12" text-anchor="end">exit 0</text>
 </svg>`;
 
   return new Response(svg, {

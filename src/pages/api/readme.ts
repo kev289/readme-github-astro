@@ -1,245 +1,32 @@
 import type { APIRoute } from 'astro';
+import { fetchGitHubProfile } from '../../lib/github';
+import { aggregateLanguages, type LanguageShare } from '../../lib/languages';
+import { computeStreaks } from '../../lib/stats';
 
-interface LangColor {
-  name: string;
-  percentage: number;
-  color: string;
-}
+const USERNAME = 'kev289';
 
-const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: '#3178c6',
-  JavaScript: '#f1e05a',
-  Astro: '#ff5a03',
-  CSS: '#563d7c',
-  HTML: '#e34c26',
-  Python: '#3572A5',
-  Go: '#00ADD8',
-  Rust: '#dea584',
-  Shell: '#89e051',
-  Java: '#b07219',
-  'C++': '#f34b7d',
-  C: '#555555',
-  'C#': '#178600',
-  Ruby: '#701516',
-  PHP: '#4F5D95',
-  Swift: '#F05138',
-  Kotlin: '#A97BFF',
-  Lua: '#000080',
-  R: '#198CE7',
-  Scala: '#c22d40',
-  Vue: '#41b883',
-  Svelte: '#ff3e00',
-  Elixir: '#6e4a7e',
-  Haskell: '#5e5086',
-  Clojure: '#db5855',
-  Zig: '#ec915c',
-  Nix: '#7e7eff',
-  Dockerfile: '#384d54',
-  Makefile: '#427819',
-  Jupyter: '#F37626',
-  TeX: '#3D6117',
-  Markdown: '#083fa1',
-  ObjectiveC: '#438eff',
-  VimScript: '#199f4b',
-  MATLAB: '#e16737',
-  Assembly: '#6E4C13',
-  Fortran: '#4d41b1',
-  Perl: '#0298c3',
-};
-
-function hashStringToColor(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const h = Math.abs(hash) % 360;
-  return `hsl(${h}, 55%, 55%)`;
-}
-
-function getLanguageColor(lang: string): string {
-  return LANGUAGE_COLORS[lang] || hashStringToColor(lang);
-}
-
-
+const FALLBACK_LANGUAGES: LanguageShare[] = [
+  { name: 'TypeScript', percentage: 53, color: '#3178c6' },
+  { name: 'JavaScript', percentage: 21, color: '#f1e05a' },
+  { name: 'Python', percentage: 21, color: '#3572A5' },
+  { name: 'HTML', percentage: 5, color: '#e34c26' },
+];
 
 export const GET: APIRoute = async ({ url }) => {
-  const username = 'kev289';
   const token = import.meta.env.GITHUB_TOKEN || process.env.GITHUB_TOKEN;
   const themeParam = (url.searchParams.get('theme') || 'auto').toLowerCase();
   const theme = ['dark', 'light', 'auto'].includes(themeParam) ? themeParam : 'auto';
 
-  let totalCommits = 537;
-  let longestStreak = 18;
-  let currentStreak = 5;
-  let dataError = true;
-  let errorReason = 'no_token';
+  const result = await fetchGitHubProfile(USERNAME, token);
+  const calendar = result.ok ? result.profile.calendar : null;
+  const dataError = !calendar;
+  const errorReason = result.ok ? 'no_calendar' : result.reason;
 
-  let topLanguages: LangColor[] = [
-    { name: 'TypeScript', percentage: 53, color: '#3178c6' },
-    { name: 'JavaScript', percentage: 21, color: '#f1e05a' },
-    { name: 'Python', percentage: 21, color: '#3572A5' },
-    { name: 'HTML', percentage: 5, color: '#e34c26' },
-  ];
+  const totalCommits = calendar?.totalContributions ?? 0;
+  const { longest: longestStreak, current: currentStreak } = computeStreaks(calendar?.days ?? []);
 
-  const headers: Record<string, string> = {
-    'User-Agent': 'Astro-Readme-Agent',
-  };
-
-  if (token && token !== 'your_github_token_here') {
-    headers['Authorization'] = `token ${token}`;
-  }
-
-  try {
-    if (token && token !== 'your_github_token_here') {
-      const graphqlQuery = {
-        query: `
-          query($username: String!) {
-            user(login: $username) {
-              contributionsCollection {
-                contributionCalendar {
-                  totalContributions
-                  weeks {
-                    contributionDays {
-                      date
-                      contributionCount
-                    }
-                  }
-                }
-              }
-              repositories(first: 100, ownerAffiliations: OWNER, isFork: false, orderBy: {field: UPDATED_AT, direction: DESC}) {
-                nodes {
-                  languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
-                    edges {
-                      size
-                      node {
-                        name
-                        color
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        `,
-        variables: { username },
-      };
-
-      const graphqlRes = await fetch('https://api.github.com/graphql', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-          'User-Agent': 'Astro-Readme-Agent',
-        },
-        body: JSON.stringify(graphqlQuery),
-      });
-
-      if (graphqlRes.ok) {
-        const graphqlData = await graphqlRes.json();
-        const userNode = graphqlData?.data?.user;
-
-        if (!userNode) {
-          errorReason = graphqlData?.errors?.[0]?.type || 'no_user_data';
-          console.error('GraphQL Error:', JSON.stringify(graphqlData?.errors));
-        }
-
-        if (userNode) {
-          const calendar = userNode.contributionsCollection?.contributionCalendar;
-          if (calendar) {
-            dataError = false;
-            totalCommits = calendar.totalContributions;
-
-            const days: { date: string; contributionCount: number }[] = [];
-            calendar.weeks.forEach((w: any) => {
-              if (w.contributionDays) {
-                w.contributionDays.forEach((d: any) => {
-                  days.push(d);
-                });
-              }
-            });
-
-            days.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-            let calculatedLongest = 0;
-            let tempStreak = 0;
-
-            for (let i = 0; i < days.length; i++) {
-              if (days[i].contributionCount > 0) {
-                tempStreak++;
-                if (tempStreak > calculatedLongest) {
-                  calculatedLongest = tempStreak;
-                }
-              } else {
-                tempStreak = 0;
-              }
-            }
-            longestStreak = calculatedLongest;
-
-            let calculatedCurrent = 0;
-            let curIndex = days.length - 1;
-
-            if (curIndex >= 0) {
-              const lastDay = days[curIndex];
-              if (lastDay.contributionCount === 0 && curIndex > 0) {
-                const prevDay = days[curIndex - 1];
-                if (prevDay.contributionCount > 0) {
-                  curIndex--;
-                }
-              }
-              while (curIndex >= 0 && days[curIndex].contributionCount > 0) {
-                calculatedCurrent++;
-                curIndex--;
-              }
-            }
-            currentStreak = calculatedCurrent;
-          }
-
-          const repos = userNode.repositories?.nodes;
-          if (repos && repos.length > 0) {
-            const langSizeMap: Record<string, { size: number; color: string }> = {};
-            let totalSize = 0;
-
-            repos.forEach((repo: any) => {
-              if (repo.languages && repo.languages.edges) {
-                repo.languages.edges.forEach((edge: any) => {
-                  const langName = edge.node.name;
-                  const langColor = edge.node.color || getLanguageColor(langName);
-                  
-                  if (!langSizeMap[langName]) {
-                    langSizeMap[langName] = { size: 0, color: langColor };
-                  }
-                  langSizeMap[langName].size += edge.size;
-                  totalSize += edge.size;
-                });
-              }
-            });
-
-            if (totalSize > 0) {
-              topLanguages = Object.entries(langSizeMap)
-                .map(([name, data]) => ({
-                  name,
-                  percentage: Math.round((data.size / totalSize) * 100),
-                  color: data.color,
-                }))
-                .filter(lang => lang.percentage > 0)
-                .sort((a, b) => b.percentage - a.percentage)
-                .slice(0, 4);
-            }
-          }
-        }
-      } else {
-        errorReason = graphqlRes.status === 401 ? 'bad_token' : `http_${graphqlRes.status}`;
-        console.error('GraphQL Error:', await graphqlRes.text());
-      }
-    } else {
-      errorReason = 'no_token';
-    }
-  } catch (error) {
-    errorReason = 'fetch_failed';
-    console.error('Error fetching GitHub API, using fallback data:', error);
-  }
-
+  const liveLanguages = result.ok ? aggregateLanguages(result.profile.repoLanguages) : [];
+  const topLanguages = liveLanguages.length > 0 ? liveLanguages : FALLBACK_LANGUAGES;
   const darkPalette = {
     background: '#0d1117',
     surface: '#161b22',

@@ -23,10 +23,10 @@ export const profile = {
   },
 
   techStack: [
-    { title: 'Frontend Development', items: ['TypeScript', 'React', 'Next.js', 'Tailwind CSS'] },
-    { title: 'Backend & Databases', items: ['Node.js', 'Python', 'PostgreSQL', 'MongoDB'] },
+    { title: 'Frontend Development', items: ['TypeScript', 'React', 'Next.js', 'Astro', 'Tailwind CSS'] },
+    { title: 'Backend & Databases', items: ['Node.js', 'Python', 'Nest.js', 'PostgreSQL', 'MongoDB'] },
     { title: 'Tools & DevOps', items: ['Docker', 'Azure', 'Vercel'] },
-    { title: 'Automation & AI', items: ['n8n', 'Power Automate', 'Copilot Studio'] },
+    { title: 'Automation & AI', items: ['n8n', 'Power Automate', 'Copilot Studio', 'PCF'] },
   ],
 
   footer: { prompt: 'kev289@github:~$', command: 'exit 0' },
